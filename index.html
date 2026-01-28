@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Flying Game</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+    background: linear-gradient(#70c5ce, #ffffff);
+    height:100vh;
+    overflow:hidden;
+}
+
+/* Oyun */
+#game{position:absolute;inset:0;}
+#bird{position:absolute;left:80px;top:200px;font-size:30px;}
+
+/* Orta yazı */
+#centerText{
+    position:absolute;
+    top:50%;left:50%;
+    transform:translate(-50%,-50%);
+    font-family:'Pacifico', cursive;
+    font-size:26px;
+    color:#ff4d6d;
+    background:rgba(255,255,255,0.85);
+    padding:18px 25px;
+    border-radius:20px;
+    animation:pulse 1.6s infinite;
+    text-align:center;
+}
+
+@keyframes pulse{
+    50%{transform:translate(-50%,-50%) scale(1.05);}
+}
+
+/* Kalpler uçuş */
+.heartFly{
+    position:fixed;
+    bottom:-20px;
+    animation:rise 6s linear infinite;
+}
+@keyframes rise{
+    to{transform:translateY(-120vh);opacity:0;}
+}
+
+/* Mektuplar */
+.letter{
+    position:absolute;
+    width:160px;height:60px;
+    background:#fff;
+    border-radius:14px;
+    box-shadow:0 10px 20px rgba(0,0,0,0.2);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+}
+.letter span{font-size:24px;}
+.tl{top:20px;left:20px;}
+.tr{top:20px;right:20px;}
+.bl{bottom:20px;left:20px;}
+.br{bottom:20px;right:20px;}
+
+/* Popup */
+.content{
+    position:absolute;inset:0;
+    background:rgba(0,0,0,0.6);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    visibility:hidden;opacity:0;
+    transition:0.4s;
+}
+.content.active{visibility:visible;opacity:1;}
+.box{
+    background:#fff;
+    padding:25px;
+    border-radius:18px;
+    animation:pop .4s ease;
+}
+@keyframes pop{from{scale:.6;opacity:0;}to{scale:1;opacity:1;}}
+h4{font-family:'Pacifico',cursive;color:#ff4d6d;font-size:22px;text-align:center;}
+
+/* Arka plan kalp */
+#bgHeart{
+    position:absolute;
+    top:50%;left:50%;
+    transform:translate(-50%,-50%);
+    font-size:180px;
+    opacity:0.15;
+    z-index:-1;
+}
+
+/* Final ekran */
+#final{
+    position:fixed;
+    inset:0;
+    background:black;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Pacifico',cursive;
+    font-size:48px;
+    color:#ff4d6d;
+    opacity:0;
+    pointer-events:none;
+    transition:1s;
+}
+#final.show{
+    opacity:1;
+    pointer-events:auto;
+}
+</style>
+</head>
+<body>
+
+<div id="game">
+    <div id="bird">🐦</div>
+    <div id="centerText">mektuplarını okumak ister misin?<br>okumak istiyorsan tıkla!!!</div>
+    <div id="bgHeart">🤍</div>
+</div>
+
+<div class="letter tl" onclick="openNote(0)"><span>💌</span></div>
+<div class="letter tr" onclick="openNote(1)"><span>💌</span></div>
+<div class="letter bl" onclick="openNote(2)"><span>💌</span></div>
+<div class="letter br" onclick="openNote(3)"><span>💌</span></div>
+
+<div class="content" id="popup" onclick="closeNote()">
+    <div class="box"><h4 id="text"></h4></div>
+</div>
+
+<div id="final">Seni seviyorum ❤️</div>
+
+<script>
+/* Flappy */
+let bird=document.getElementById("bird"),y=200;
+document.body.onclick=()=>{y-=40;if(y<0)y=0;bird.style.top=y+"px";}
+setInterval(()=>{y+=4;if(y>innerHeight-50)y=innerHeight-50;bird.style.top=y+"px";},20);
+
+/* Uçan kalpler */
+setInterval(()=>{
+    const h=document.createElement("div");
+    h.className="heartFly";
+    h.innerHTML="❤️";
+    h.style.left=Math.random()*100+"vw";
+    h.style.fontSize=(Math.random()*20+15)+"px";
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),6000);
+},400);
+
+/* Mektuplar */
+const notes=[
+ "Seni tanıdığım günden beri her şey daha güzel.",
+ "Gülüşün kalbimde yankı yapıyor.",
+ "Yanımda olmasan bile hep benimlesin.",
+ "Bu oyunun sonu sensin ❤️"
+];
+
+let opened=0;
+const heartStages=["🤍","💔","❤️","💖","💘"];
+
+function openNote(i){
+    document.getElementById("centerText").style.display="none";
+    document.getElementById("text").innerText=notes[i];
+    document.getElementById("popup").classList.add("active");
+
+    if(!document.querySelectorAll('.letter')[i].classList.contains("done")){
+        document.querySelectorAll('.letter')[i].classList.add("done");
+        opened++;
+        document.getElementById("bgHeart").innerText=heartStages[opened];
+        if(opened===4) setTimeout(showFinal,800);
+    }
+}
+
+function closeNote(){
+    document.getElementById("popup").classList.remove("active");
+}
+
+function showFinal(){
+    document.getElementById("final").classList.add("show");
+}
+</script>
+
+</body>
+</html>
